@@ -1,0 +1,1 @@
+const fs=require('fs'),path=require('path');const r=__dirname;const read=p=>fs.readFileSync(path.join(r,p),'utf8');fs.writeFileSync(path.join(r,'docs/index.html'),read('docs/template.html').replace('/*MODEL*/',()=> 'const MODEL='+read('model/model_spec.json')+';').replace('/*ENGINE*/',()=>read('docs/calculator.js')));

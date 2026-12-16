@@ -1,0 +1,8 @@
+(function(root){
+function interp(x,p,q){if(x<=p[0])return q[0];if(x>=p.at(-1))return q.at(-1);let l=0,h=p.length-1;while(h-l>1){let m=(l+h)>>1;if(p[m]<=x)l=m;else h=m;}return q[l]+(x-p[l])/(p[h]-p[l])*(q[h]-q[l]);}
+function ce(s,x){return s.ce['(Intercept)']+(x.group===s.groups[0]?0:s.ce['group'+x.group])+s.ce.mon_hb*x.hb+s.ce.LPK_new*x.wbc;}
+function predict(s,x){let raw=ce(s,x),e=Math.max(0,raw),absolute=x.cd34*x.volume*e,y=absolute/x.weight,g=s.interval_grid,scale=x.weight/x.doseWeight,has=Number.isFinite(x.weight)&&x.weight>0;return {ce:e,raw,self:has?y:null,absolute,dose:absolute/x.doseWeight,lo:has?Math.max(0,y+interp(y,g.p,g.lo))*scale:null,hi:has?Math.max(0,y+interp(y,g.p,g.hi))*scale:null,constant:x.cd34*x.volume*s.constant/x.doseWeight,outside:has&&(y<g.p[0]||y>g.p.at(-1))};}
+function interim(s,x){let e=Math.max(0,ce(s,x)),r=Math.max(0,s.segment['(Intercept)']+s.segment.baseline_CE2*e),add=r*x.cd34*(x.volume-x.interimVolume),absolute=x.interimDose*x.doseWeight,final=absolute+add,has=Number.isFinite(x.weight)&&x.weight>0,m=s.interim_intervals,y=add/x.weight,z=final/x.weight,scale=x.weight/x.doseWeight,err=m.intercept+m.slope*y;return {ce:Math.max(0,e),observed:absolute/(x.cd34*x.interimVolume),remaining:r,additional:add,final,dose:final/x.doseWeight,remainingDose:add/x.doseWeight,lo:has?Math.max(0,z+err*m.standardized[0])*scale:null,hi:has?Math.max(0,z+err*m.standardized[1])*scale:null,outside:has&&(y<m.range[0]||y>m.range[1])};}
+function targetVolume(s,x){let e=ce(s,x);return e>0?x.target*x.doseWeight/(x.cd34*e):null;}
+root.CD34={interp,ce,predict,interim,targetVolume};if(typeof module!=='undefined')module.exports=root.CD34;
+})(globalThis);
